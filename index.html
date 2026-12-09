@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A Random Processes exposition using InvisiGuard's dual-radar elder-safety deployment to explore Hidden Markov Models, three dependent random variables, and WSS respiration signals.">
+<title>Hidden States Behind Closed Doors: Modeling Dual-Radar Elder Safety with Random Processes</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #16262a;
+    --muted: #4b6166;
+    --accent: #0f5e54;
+    --accent-soft: #e6f0ed;
+    --amber: #9c5b18;
+    --crimson: #a12c2c;
+    --paper: #fcfbf7;
+    --rule: #c5d5cf;
+    --panel: #f1f6f3;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 18.5px/1.68 Georgia, "Times New Roman", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 58px 28px 64px;
+  }
+  header {
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--rule);
+    margin-bottom: 30px;
+  }
+  .kicker {
+    font: 700 0.78rem/1.2 "Segoe UI", Arial, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+  h1, h2, h3, .subtitle, .meta, figcaption, th, .bar-label, .bar-value, .badge {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 5.2vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    margin: 0 0 14px;
+    color: #0e1c1f;
+  }
+  .subtitle {
+    font-size: 1.12rem;
+    line-height: 1.48;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+  .meta {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.45rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin: 2em 0 0.55em;
+    color: #0f2c29;
+    border-bottom: 1px solid #e1ebe7;
+    padding-bottom: 5px;
+  }
+  h3 {
+    font-size: 1.1rem;
+    line-height: 1.3;
+    margin: 1.35em 0 0.4em;
+    color: var(--accent);
+  }
+  p { margin: 0 0 0.95em; }
+  ul, ol { margin: 0.4em 0 1em; padding-left: 1.45em; }
+  li { margin-bottom: 0.42em; }
+  a { color: var(--accent); text-underline-offset: 0.16em; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    background: var(--panel);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+  .citation {
+    font: 700 0.7em "Segoe UI", Arial, sans-serif;
+    text-decoration: none;
+    padding-left: 0.12em;
+    vertical-align: super;
+  }
+  .callout {
+    background: var(--panel);
+    border-left: 4px solid var(--accent);
+    padding: 0.85em 1.05em;
+    margin: 1.15em 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .equation {
+    font: 1.01em/1.62 Cambria, "Times New Roman", Georgia, serif;
+    background: var(--panel);
+    border-left: 3px solid var(--accent);
+    padding: 0.55em 0.95em;
+    margin: 1em 0;
+    overflow-x: auto;
+  }
+  .equation > div + div { margin-top: 0.28em; }
+  .equation sub, .equation sup { line-height: 0; }
+  figure {
+    margin: 1.35em 0;
+    padding: 0.85em 0.95em;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #ffffff;
+  }
+  figure.table-fig {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    line-height: 1.38;
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+    background: #ffffff;
+    border: 1px solid var(--rule);
+  }
+  th, td {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.52em 0.65em;
+    text-align: left;
+  }
+  thead th {
+    background: var(--panel);
+    font-weight: 650;
+    color: #0e2421;
+  }
+  tbody th { font-family: inherit; font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  figcaption {
+    font-size: 0.82em;
+    line-height: 1.45;
+    color: var(--muted);
+    margin-top: 0.6em;
+  }
+  .posterior {
+    padding: 0.95em 1.05em;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #ffffff;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(11.5em, 1.35fr) minmax(60px, 2fr) 4.4em;
+    align-items: center;
+    gap: 0.65em;
+    margin: 0.42em 0;
+    font-size: 0.86em;
+  }
+  .bar-track {
+    background: var(--panel);
+    height: 0.9em;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar {
+    display: block;
+    width: var(--width);
+    height: 100%;
+    background: #23786b;
+  }
+  .assumed .bar { background: var(--amber); }
+  .alert .bar { background: var(--crimson); }
+  .bar-value {
+    text-align: right;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  footer {
+    margin-top: 2.3em;
+    padding-top: 1em;
+    border-top: 2px solid var(--rule);
+    font-size: 0.88em;
+  }
+  footer h2 {
+    margin-top: 0.2em;
+    border-bottom: none;
+  }
+  footer ol { padding-left: 1.4em; }
+  footer li { margin-bottom: 0.42em; }
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    main { padding: 36px 18px; }
+    .bar-row { grid-template-columns: 1fr; gap: 0.2em; }
+    .bar-value { text-align: left; }
+  }
+  @page {
+    size: Letter;
+    margin: 0.6in 0.7in;
+  }
+  @media print {
+    :root {
+      --ink: #111615;
+      --muted: #384643;
+      --rule: #a8bbb4;
+      --panel: #eef3f0;
+    }
+    html { background: #ffffff; }
+    body { font-size: 11.2pt; line-height: 1.42; }
+    main { max-width: none; padding: 0; }
+    header { padding-bottom: 12pt; margin-bottom: 16pt; }
+    h1 { font-size: 25pt; }
+    .subtitle { font-size: 11.5pt; }
+    h2 { font-size: 14.5pt; margin-top: 1.35em; break-after: avoid; }
+    h3 { font-size: 11.5pt; break-after: avoid; }
+    p { orphans: 3; widows: 3; margin-bottom: 0.68em; }
+    figure, .equation, .callout, tr {
+      break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    figcaption, .bar-row { font-size: 9.2pt; }
+    .citation { font-size: 8pt; }
+    footer { margin-top: 1.2em; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+<article>
+<header>
+  <p class="kicker">Random Processes &amp; Applied Probability Exposition</p>
+  <h1>Hidden States Behind Closed Doors: Modeling Dual-Radar Elder Safety with Random Processes</h1>
+  <p class="subtitle">How Hidden Markov Models, three dependent sensor random variables, and second-order spectral processes turn noisy bedroom radar returns into calibrated safety beliefs.</p>
+  <p class="meta">Based on the InvisiGuard dual-radar retirement-home deployment report &bull; Target audience: Students of Random Processes</p>
+</header>
+
+<section>
+<h2>1. The Midnight Bed-Transfer Dilemma: Sensing Without Cameras</h2>
+<p>Imagine an older resident getting into bed late at night in a retirement-home room. Because a bedroom demands privacy, there is no continuous RGB video feed watching the bed. Instead, a compact wall-mounted enclosure houses two radio-frequency sensors: a 60 GHz Texas Instruments IWR6843 millimetre-wave (mmWave) radar and a Novelda X4 ultra-wideband (UWB) impulse radar. As the resident sits on the mattress edge and flops onto the pillow, the mmWave sparse 3D point cloud drops abruptly in height, and its downstream PointNet–LSTM classifier flashes a momentary <code>Falling</code> label. At the exact same second, the UWB radar sees its strongest reflected range bin jump across the room and loses its clean periodic breathing lock because gross body movement swamps the tiny chest-wall oscillation.</p>
+
+<p>If an automated alert system treats those three clues as independent votes, it fires a middle-of-the-night fall alarm for an ordinary bed transfer. Conversely, if a developer writes rigid hand-crafted rules—such as freezing the state whenever the two radars disagree on range by more than one metre, or overriding any low posture near a chair to <code>Sitting</code>—a genuine fall next to a bedside armchair can be silently masked. This exact tension appears throughout the InvisiGuard technical report, which documents months of continuous 24/7 operation across five anonymized rooms in the Cityview and Willowbend retirement homes.<a class="citation" href="#ref-report">[1]</a></p>
+
+<p>From the perspective of a Random Processes course, InvisiGuard is a textbook laboratory for probabilistic state estimation. We cannot directly observe the resident's true physical state; instead, that state evolves over time as a latent random process while two distinct sensors emit noisy, correlated, and sometimes missing measurements. In this post, we use InvisiGuard's documented sensor physics and deployment heuristics as a concrete case study to explore three interconnected ideas: second-order Wide-Sense Stationary (WSS) processes in UWB respiration extraction, Hidden Markov Models (HMMs) for causal filtering and retrospective smoothing, and the danger of assuming conditional independence across three dependent sensor random variables.</p>
+</section>
+
+<section>
+<h2>2. Inside the UWB Range Bin: Respiration as a Second-Order Random Process</h2>
+<p>Before we can fuse sensors at the room level, we need to understand what the Novelda X4 UWB radar actually extracts from the air. In the deployed InvisiGuard pipeline, the X4 receiver samples reflected impulse energy across discrete distance slices called range bins at a slow-time sampling rate of <i>f</i><sub>s</sub> = 17 Hz.<a class="citation" href="#ref-report">[1]</a> After subtracting a static room background profile to suppress walls and furniture, a stationary sleeping resident produces a subtle periodic modulation in the active chest-wall range bin.</p>
+
+<p>Over a quiet 30-second window (which the deployed X4 engine advances every 15 seconds), we can model the detrended slow-time signal <i>Z</i>[<i>k</i>] in the resident's range bin as a discrete-time random-phase harmonic process corrupted by additive zero-mean clutter noise <i>W</i>[<i>k</i>]:</p>
+
+<div class="equation" aria-label="Wide-sense stationary respiration signal model">
+  <div><i>Z</i>[<i>k</i>] = <i>A</i> cos(2&pi; <i>f</i><sub>b</sub> <i>k</i> / <i>f</i><sub>s</sub> + &Theta;) + <i>W</i>[<i>k</i>], &nbsp;&nbsp;&nbsp; &Theta; ~ Unif[0, 2&pi;)</div>
+</div>
+
+<p>Here <i>A</i> &gt; 0 is the chest-wall displacement amplitude, <i>f</i><sub>b</sub> is the resident's breathing frequency in Hz, and &Theta; is a random initial phase independent of the noise process <i>W</i>[<i>k</i>], representing the arbitrary instant at which the 30-second observation window begins. Let us check the second-order statistics of <i>Z</i>[<i>k</i>]. Because &Theta; is uniformly distributed over [0, 2&pi;) and <b>E</b>[<i>W</i>[<i>k</i>]] = 0, the ensemble mean is constant and zero: <b>E</b>[<i>Z</i>[<i>k</i>]] = 0 for all <i>k</i>. Computing the autocorrelation function <i>R</i><sub>ZZ</sub>[<i>k</i> + <i>m</i>, <i>k</i>] = <b>E</b>[<i>Z</i>[<i>k</i> + <i>m</i>]<i>Z</i>[<i>k</i>]] via the cosine product-to-sum identity causes the double-frequency term in (4&pi;<i>f</i><sub>b</sub><i>k</i>/<i>f</i><sub>s</sub> + 2&Theta;) to average to zero, leaving a function of lag <i>m</i> alone:</p>
+
+<div class="equation" aria-label="Autocorrelation and Power Spectral Density of respiration signal">
+  <div><i>R</i><sub>ZZ</sub>[<i>m</i>] = (<i>A</i><sup>2</sup> / 2) cos(2&pi; <i>f</i><sub>b</sub> <i>m</i> / <i>f</i><sub>s</sub>) + <i>R</i><sub>WW</sub>[<i>m</i>]</div>
+  <div><i>S</i><sub>ZZ</sub>(<i>f</i>) = (<i>A</i><sup>2</sup> / 4)[&delta;(<i>f</i> &minus; <i>f</i><sub>b</sub>) + &delta;(<i>f</i> + <i>f</i><sub>b</sub>)] + <i>S</i><sub>WW</sub>(<i>f</i>)</div>
+</div>
+
+<p>Because its mean is constant and its autocorrelation depends solely on the lag <i>m</i>, <i>Z</i>[<i>k</i>] is locally Wide-Sense Stationary (WSS) during quiet rest. By the Wiener–Khinchin theorem, the Fourier transform of <i>R</i><sub>ZZ</sub>[<i>m</i>] yields the Power Spectral Density (PSD) <i>S</i><sub>ZZ</sub>(<i>f</i>), which concentrates signal power into sharp spectral lines at &plusmn;<i>f</i><sub>b</sub>.<a class="citation" href="#ref-papoulis">[4]</a> This second-order structure explains the exact two-stage validation implemented in InvisiGuard's Novelda X4 code: first, the pipeline isolates candidate range bins whose PSD energy falls within the physiological breathing band [0.15, 0.50] Hz (corresponding to 9–30 breaths per minute); second, it computes the empirical autocorrelation across lags to verify genuine periodicity rather than broadband noise.<a class="citation" href="#ref-report">[1]</a></p>
+
+<p>Why does that autocorrelation gate fail when the resident moves? Macroscopic limb or torso motion injects high-energy, non-periodic transients into <i>W</i>[<i>k</i>], violating stationarity and causing broadband spectral leakage across [0.15, 0.50] Hz. As Figure 1 illustrates, quiet breathing exhibits a clean decaying cosine oscillation in its sample autocorrelation, whereas abrupt movement destroys periodicity and triggers an autocorrelation rejection—a physical clue we will exploit inside our probabilistic sensor model.</p>
+
+<figure aria-labelledby="fig1-caption">
+  <svg viewBox="0 0 760 250" role="img" aria-label="Comparison of sample autocorrelation for quiet WSS breathing versus motion-corrupted clutter">
+    <rect x="0" y="0" width="760" height="250" fill="#ffffff"/>
+    <!-- Left panel: Quiet breathing -->
+    <g transform="translate(48,28)">
+      <text x="145" y="-6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="650" fill="#0f2c29">Quiet Rest: Locally WSS Breathing (0.25 Hz)</text>
+      <line x1="0" y1="88" x2="295" y2="88" stroke="#c5d5cf" stroke-width="1"/>
+      <line x1="0" y1="10" x2="0" y2="168" stroke="#4b6166" stroke-width="1.2"/>
+      <line x1="0" y1="168" x2="295" y2="168" stroke="#4b6166" stroke-width="1.2"/>
+      <!-- Threshold dashed line -->
+      <line x1="0" y1="45" x2="295" y2="45" stroke="#9c5b18" stroke-width="1.2" stroke-dasharray="5,4"/>
+      <text x="290" y="39" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#9c5b18">ACF validation gate</text>
+      <!-- Cosine wave ACF -->
+      <path d="M 0,18 C 12,18 22,55 36,88 C 50,121 60,152 74,152 C 88,152 98,121 112,88 C 126,55 136,28 148,28 C 160,28 170,55 184,88 C 198,121 208,144 222,144 C 236,144 246,121 260,88 C 272,58 282,36 292,36" fill="none" stroke="#0f5e54" stroke-width="2.5"/>
+      <circle cx="148" cy="28" r="4" fill="#0f5e54"/>
+      <text x="148" y="18" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f5e54">1st Period Peak (4.0 s)</text>
+      <text x="147" y="186" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b6166">Lag m (seconds)</text>
+      <text x="-32" y="88" text-anchor="middle" transform="rotate(-90,-32,88)" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b6166">Norm. R_ZZ[m]</text>
+    </g>
+    <!-- Right panel: Motion clutter -->
+    <g transform="translate(425,28)">
+      <text x="145" y="-6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="650" fill="#0f2c29">Abrupt Body Motion: Non-Stationary Clutter</text>
+      <line x1="0" y1="88" x2="295" y2="88" stroke="#c5d5cf" stroke-width="1"/>
+      <line x1="0" y1="10" x2="0" y2="168" stroke="#4b6166" stroke-width="1.2"/>
+      <line x1="0" y1="168" x2="295" y2="168" stroke="#4b6166" stroke-width="1.2"/>
+      <line x1="0" y1="45" x2="295" y2="45" stroke="#9c5b18" stroke-width="1.2" stroke-dasharray="5,4"/>
+      <text x="290" y="39" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#9c5b18">ACF validation gate</text>
+      <!-- Rapidly decaying noisy ACF -->
+      <path d="M 0,18 L 12,68 L 24,102 L 38,81 L 52,96 L 68,74 L 84,92 L 102,84 L 120,98 L 140,79 L 160,91 L 182,85 L 204,95 L 228,82 L 252,90 L 278,86 L 292,89" fill="none" stroke="#a12c2c" stroke-width="2.2"/>
+      <text x="155" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#a12c2c">Fails periodicity check (Q = 1)</text>
+      <text x="147" y="186" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b6166">Lag m (seconds)</text>
+    </g>
+  </svg>
+  <figcaption id="fig1-caption"><strong>Figure 1.</strong> Second-order autocorrelation behavior in a Novelda X4 range bin. During quiet rest (left), the random-phase harmonic model produces a clean periodic autocorrelation exceeding the validation threshold. During abrupt movement (right), broadband motion clutter destroys periodicity, causing an informative quality dropout (<i>Q</i><sub>n</sub> = 1).</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>3. Formulating Resident State as a Hidden Markov Model</h2>
+<p>Now let us step back from a single 30-second window and model the resident's physical activity over an entire night. Let <i>n</i> &isin; {0, 1, 2, &hellip;} index discrete decision epochs spaced &Delta;<i>t</i> = 5 seconds apart, matching a typical fused telemetry cycle. At each epoch <i>n</i>, the resident occupies one latent state <i>X</i><sub>n</sub> in the finite state space &Sscr; = {&#x24CA;, &#x24B7;, &#x24BB;}, where &#x24CA; denotes ordinary upright or seated activity (walking, standing, or sitting in a chair), &#x24B7; denotes settled bed rest, and &#x24BB; denotes an active fall or man-down event on the floor.</p>
+
+<p>In a Hidden Markov Model, we specify a bivariate discrete-time stochastic process {(<i>X</i><sub>n</sub>, <i>O</i><sub>n</sub>) : <i>n</i> &ge; 0} governed by two conditional independence assumptions.<a class="citation" href="#ref-baum">[2]</a><a class="citation" href="#ref-rabiner">[3]</a> First, the hidden state sequence {<i>X</i><sub>n</sub>} forms a time-homogeneous, first-order Markov chain: given the present state <i>X</i><sub>n&minus;1</sub>, the next state <i>X</i><sub>n</sub> is conditionally independent of the entire earlier state and observation history. Second, given the current hidden state <i>X</i><sub>n</sub>, the current observation vector <i>O</i><sub>n</sub> is conditionally independent of all other states and past observations. Crucially, while the latent chain {<i>X</i><sub>n</sub>} is Markovian, the observed sensor stream {<i>O</i><sub>n</sub>} is <em>not</em> a Markov process: marginalizing out the hidden state path creates statistical dependence across arbitrary lags of <i>O</i><sub>1:n</sub>, which is precisely why maintaining a recursive belief distribution over <i>X</i><sub>n</sub> outperforms stateless frame-by-frame classifiers.</p>
+
+<div class="equation" aria-label="Transition matrix, Chapman-Kolmogorov, and stationary equations">
+  <div><i>p</i><sub>ij</sub> = P(<i>X</i><sub>n</sub> = <i>j</i> | <i>X</i><sub>n&minus;1</sub> = <i>i</i>), &nbsp;&nbsp;&nbsp; <i>P</i><sup>(m)</sup> = <i>P</i><sup>m</sup>, &nbsp;&nbsp;&nbsp; &pi; = &pi;<i>P</i></div>
+</div>
+
+<p>Table 1 defines an illustrative transition probability matrix <i>P</i> = [<i>p</i><sub>ij</sub>] for our &Delta;<i>t</i> = 5 s epoch. Notice two physical structural choices. Every row sums to one, making <i>P</i> row-stochastic. Furthermore, <i>p</i><sub>&#x24BB;&#x24B7;</sub> = 0 because a resident who has fallen onto the floor cannot teleport directly into bed rest without first passing through upright or assisted recovery &#x24CA;. By the Chapman–Kolmogorov equations, the <i>m</i>-step transition probabilities are given by the matrix power <i>P</i><sup>m</sup>.<a class="citation" href="#ref-gallager">[5]</a> Because every state can reach every other state in at most two steps (for instance &#x24BB; &rarr; &#x24CA; &rarr; &#x24B7;) and self-transitions <i>p</i><sub>ii</sub> &gt; 0 make every state aperiodic, this finite-state Markov chain is irreducible, aperiodic, and therefore ergodic. Solving &pi; = &pi;<i>P</i> yields a unique stationary distribution &pi; &approx; [0.3314, 0.6628, 0.0058]. In practice, the small transition hazards into &#x24BB; (0.0005 and 0.0001 per 5-second step) act as risk-calibrated alert priors so the filter remains responsive to sudden falls without waiting hours for evidence to accumulate.</p>
+
+<figure class="table-fig" aria-labelledby="tab1-caption">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Current State <i>X</i><sub>n&minus;1</sub></th>
+        <th scope="col" class="num">Next: Upright/Seated (&#x24CA;)</th>
+        <th scope="col" class="num">Next: Bed Rest (&#x24B7;)</th>
+        <th scope="col" class="num">Next: Fall (&#x24BB;)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Upright / Seated (&#x24CA;)</th>
+        <td class="num">0.9595</td>
+        <td class="num">0.0400</td>
+        <td class="num">0.0005</td>
+      </tr>
+      <tr>
+        <th scope="row">Bed Rest (&#x24B7;)</th>
+        <td class="num">0.0199</td>
+        <td class="num">0.9800</td>
+        <td class="num">0.0001</td>
+      </tr>
+      <tr>
+        <th scope="row">Fall / Man-Down (&#x24BB;)</th>
+        <td class="num">0.0400</td>
+        <td class="num">0.0000</td>
+        <td class="num">0.9600</td>
+      </tr>
+    </tbody>
+  </table>
+  <figcaption id="tab1-caption"><strong>Table 1.</strong> Time-homogeneous transition probability matrix <i>P</i> for &Delta;<i>t</i> = 5 s epochs. Each row sums to 1.0000, yielding stationary distribution &pi; &approx; [0.3314, 0.6628, 0.0058].</figcaption>
+</figure>
+
+<figure aria-labelledby="fig2-caption">
+  <svg viewBox="0 0 760 265" role="img" aria-label="Dual-radar bedroom geometry and HMM graphical model with three dependent observations">
+    <rect x="0" y="0" width="760" height="265" fill="#ffffff"/>
+    <!-- Left: Bedroom geometry -->
+    <g transform="translate(22,22)">
+      <rect x="0" y="0" width="295" height="218" rx="8" fill="#f7faf8" stroke="#c5d5cf" stroke-width="1.5"/>
+      <text x="148" y="22" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="650" fill="#0f2c29">Bedroom Sensing Geometry</text>
+      <!-- Radar enclosure -->
+      <rect x="108" y="34" width="80" height="22" rx="4" fill="#0f5e54"/>
+      <text x="148" y="49" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#ffffff">TI + UWB Unit</text>
+      <!-- Bed -->
+      <rect x="26" y="102" width="118" height="86" rx="6" fill="#e6f0ed" stroke="#23786b" stroke-width="1.5"/>
+      <text x="85" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0f5e54">Bed (State B)</text>
+      <!-- Chair -->
+      <rect x="198" y="114" width="66" height="58" rx="6" fill="#f3eee6" stroke="#9c5b18" stroke-width="1.5"/>
+      <text x="231" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#9c5b18">Chair (U)</text>
+      <!-- Fall zone -->
+      <ellipse cx="170" cy="186" rx="28" ry="16" fill="#fae8e8" stroke="#a12c2c" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <text x="170" y="190" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#a12c2c">Fall (F)</text>
+      <!-- Beams -->
+      <line x1="148" y1="56" x2="85" y2="102" stroke="#23786b" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <line x1="148" y1="56" x2="225" y2="114" stroke="#9c5b18" stroke-width="1.4" stroke-dasharray="4,3"/>
+    </g>
+    <!-- Right: HMM Graphical Model -->
+    <g transform="translate(345,22)">
+      <rect x="0" y="0" width="392" height="218" rx="8" fill="#f7faf8" stroke="#c5d5cf" stroke-width="1.5"/>
+      <text x="196" y="22" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="650" fill="#0f2c29">HMM with Dependent Emission Triplet O_n = (M_n, U_n, Q_n)</text>
+      <!-- Hidden states X_{n-1}, X_n, X_{n+1} -->
+      <circle cx="72" cy="70" r="22" fill="#e6f0ed" stroke="#0f5e54" stroke-width="2"/>
+      <text x="72" y="75" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-style="italic" fill="#0f2c29">X<tspan dy="4" font-size="10">n&minus;1</tspan></text>
+      <circle cx="196" cy="70" r="22" fill="#e6f0ed" stroke="#0f5e54" stroke-width="2"/>
+      <text x="196" y="75" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-style="italic" fill="#0f2c29">X<tspan dy="4" font-size="10">n</tspan></text>
+      <circle cx="320" cy="70" r="22" fill="#e6f0ed" stroke="#0f5e54" stroke-width="2"/>
+      <text x="320" y="75" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-style="italic" fill="#0f2c29">X<tspan dy="4" font-size="10">n+1</tspan></text>
+      <!-- Markov arrows -->
+      <line x1="94" y1="70" x2="168" y2="70" stroke="#0f5e54" stroke-width="2"/>
+      <polygon points="168,66 174,70 168,74" fill="#0f5e54"/>
+      <line x1="218" y1="70" x2="292" y2="70" stroke="#0f5e54" stroke-width="2"/>
+      <polygon points="292,66 298,70 292,74" fill="#0f5e54"/>
+      <!-- Emission box at n -->
+      <rect x="116" y="130" width="160" height="68" rx="6" fill="#ffffff" stroke="#4b6166" stroke-width="1.5"/>
+      <circle cx="144" cy="164" r="15" fill="#edf3ee" stroke="#4b6166" stroke-width="1.4"/>
+      <text x="144" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-style="italic">M<tspan dy="3" font-size="9">n</tspan></text>
+      <circle cx="196" cy="164" r="15" fill="#edf3ee" stroke="#4b6166" stroke-width="1.4"/>
+      <text x="196" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-style="italic">U<tspan dy="3" font-size="9">n</tspan></text>
+      <circle cx="248" cy="164" r="15" fill="#edf3ee" stroke="#4b6166" stroke-width="1.4"/>
+      <text x="248" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-style="italic">Q<tspan dy="3" font-size="9">n</tspan></text>
+      <!-- Intra-epoch dependency arrows -->
+      <line x1="159" y1="164" x2="177" y2="164" stroke="#9c5b18" stroke-width="1.6"/>
+      <polygon points="176,161 181,164 176,167" fill="#9c5b18"/>
+      <line x1="211" y1="164" x2="229" y2="164" stroke="#9c5b18" stroke-width="1.6"/>
+      <polygon points="228,161 233,164 228,167" fill="#9c5b18"/>
+      <!-- X_n -> O_n -->
+      <line x1="196" y1="92" x2="196" y2="124" stroke="#0f5e54" stroke-width="2"/>
+      <polygon points="192,124 196,130 200,124" fill="#0f5e54"/>
+      <!-- Side observations -->
+      <rect x="46" y="142" width="52" height="36" rx="5" fill="#ffffff" stroke="#c5d5cf" stroke-width="1.3"/>
+      <text x="72" y="164" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-style="italic" fill="#4b6166">O<tspan dy="3" font-size="9">n&minus;1</tspan></text>
+      <line x1="72" y1="92" x2="72" y2="136" stroke="#c5d5cf" stroke-width="1.6"/>
+      <polygon points="68,136 72,142 76,136" fill="#c5d5cf"/>
+      <rect x="294" y="142" width="52" height="36" rx="5" fill="#ffffff" stroke="#c5d5cf" stroke-width="1.3"/>
+      <text x="320" y="164" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-style="italic" fill="#4b6166">O<tspan dy="3" font-size="9">n+1</tspan></text>
+      <line x1="320" y1="92" x2="320" y2="136" stroke="#c5d5cf" stroke-width="1.6"/>
+      <polygon points="316,136 320,142 324,136" fill="#c5d5cf"/>
+    </g>
+  </svg>
+  <figcaption id="fig2-caption"><strong>Figure 2.</strong> Bedroom spatial context (left) paired with the HMM directed acyclic graph (right). Orange arrows inside <i>O</i><sub>n</sub> explicitly model conditional dependence among the three sensor random variables (<i>M</i><sub>n</sub>, <i>U</i><sub>n</sub>, <i>Q</i><sub>n</sub>) given <i>X</i><sub>n</sub>.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>4. Three Dependent Random Variables: When Two Radars Share One Physical Cause</h2>
+<p>Suppose that at epoch <i>n</i> = 0, the resident is standing beside the bed, so our filtered belief is <i>b</i><sub>0</sub> = [0.9000, 0.1000, 0.0000]. Multiplying by the transition matrix <i>P</i> gives the one-step prior prediction before seeing any new radar frames: <i>b</i><sub>1</sub><sup>&minus;</sup> = <i>b</i><sub>0</sub><i>P</i> = [0.86554, 0.13400, 0.00046]. Notice that a fall before observing epoch <i>n</i> = 1 has a tiny prior probability of just 0.046%.</p>
+
+<p>Now, at epoch <i>n</i> = 1, we observe three binary sensor random variables simultaneously: <i>O</i><sub>1</sub> = (<i>M</i><sub>1</sub>, <i>U</i><sub>1</sub>, <i>Q</i><sub>1</sub>). Here <i>M</i><sub>1</sub> = 1 indicates that the TI mmWave PointNet–LSTM classifier flags a rapid vertical descent (<code>Falling</code>); <i>U</i><sub>1</sub> = 1 indicates that the Novelda X4 active range bin shifts abruptly by more than 0.8 m; and <i>Q</i><sub>1</sub> = 1 indicates that the X4 autocorrelation breathing gate fails because broadband motion energy corrupts the 0.15–0.50 Hz spectrum. All three flags fire together: <i>O</i><sub>1</sub> = (1, 1, 1).</p>
+
+<p>It is tempting—and dangerously wrong—to assume that because the TI mmWave chip and the Novelda UWB chip sit on separate circuit boards, their outputs are conditionally independent given the coarse state <i>X</i><sub>1</sub>. In reality, our coarse state &#x24B7; (bed rest) encompasses both lying quietly and flopping briskly onto a mattress. Conditioning on <i>M</i><sub>1</sub> = 1 tells us that <em>an abrupt descent just occurred</em>, even if the true state is &#x24CA; or &#x24B7;. Once an abrupt movement occurs, a UWB range-bin jump (<i>U</i><sub>1</sub> = 1) and a breathing-band autocorrelation dropout (<i>Q</i><sub>1</sub> = 1) become dramatically more likely than their unconditional state averages! To compute the exact joint emission likelihood &ell;<sub>j</sub>(<i>o</i><sub>1</sub>) = P(<i>M</i><sub>1</sub> = 1, <i>U</i><sub>1</sub> = 1, <i>Q</i><sub>1</sub> = 1 | <i>X</i><sub>1</sub> = <i>j</i>), we must apply the probability chain rule:</p>
+
+<div class="equation" aria-label="Chain rule factorization for three dependent random variables">
+  <div>&ell;<sub>j</sub>(1, 1, 1) = P(<i>M</i><sub>1</sub> = 1 | <i>X</i><sub>1</sub> = <i>j</i>) &middot; P(<i>U</i><sub>1</sub> = 1 | <i>M</i><sub>1</sub> = 1, <i>X</i><sub>1</sub> = <i>j</i>) &middot; P(<i>Q</i><sub>1</sub> = 1 | <i>M</i><sub>1</sub> = 1, <i>U</i><sub>1</sub> = 1, <i>X</i><sub>1</sub> = <i>j</i>)</div>
+</div>
+
+<figure class="table-fig" aria-labelledby="tab2-caption">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Random Variable Factor (at <i>n</i> = 1)</th>
+        <th scope="col" class="num">Given &#x24CA; (Upright)</th>
+        <th scope="col" class="num">Given &#x24B7; (Bed)</th>
+        <th scope="col" class="num">Given &#x24BB; (Fall)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">mmWave descent flag, P(<i>M</i><sub>1</sub> = 1 | <i>X</i><sub>1</sub>)</th>
+        <td class="num">0.0200</td>
+        <td class="num">0.0600</td>
+        <td class="num">0.8500</td>
+      </tr>
+      <tr>
+        <th scope="row">Marginal UWB range jump, P(<i>U</i><sub>1</sub> = 1 | <i>X</i><sub>1</sub>)</th>
+        <td class="num">0.0800</td>
+        <td class="num">0.1200</td>
+        <td class="num">0.8000</td>
+      </tr>
+      <tr>
+        <th scope="row">Marginal UWB ACF dropout, P(<i>Q</i><sub>1</sub> = 1 | <i>X</i><sub>1</sub>)</th>
+        <td class="num">0.2500</td>
+        <td class="num">0.2000</td>
+        <td class="num">0.9000</td>
+      </tr>
+      <tr>
+        <th scope="row"><strong>Naive product</strong> (if cond. indep. assumed)</th>
+        <td class="num"><strong>0.00040</strong></td>
+        <td class="num"><strong>0.00144</strong></td>
+        <td class="num"><strong>0.61200</strong></td>
+      </tr>
+      <tr>
+        <th scope="row">Conditional UWB jump, P(<i>U</i><sub>1</sub> = 1 | <i>M</i><sub>1</sub> = 1, <i>X</i><sub>1</sub>)</th>
+        <td class="num">0.4000</td>
+        <td class="num">0.6000</td>
+        <td class="num">0.8200</td>
+      </tr>
+      <tr>
+        <th scope="row">Conditional ACF dropout, P(<i>Q</i><sub>1</sub> = 1 | <i>M</i><sub>1</sub> = 1, <i>U</i><sub>1</sub> = 1, <i>X</i><sub>1</sub>)</th>
+        <td class="num">0.7500</td>
+        <td class="num">0.8000</td>
+        <td class="num">0.9200</td>
+      </tr>
+      <tr>
+        <th scope="row"><strong>Exact joint likelihood &ell;<sub>j</sub>(1, 1, 1)</strong></th>
+        <td class="num"><strong>0.00600</strong></td>
+        <td class="num"><strong>0.02880</strong></td>
+        <td class="num"><strong>0.64124</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <figcaption id="tab2-caption"><strong>Table 2.</strong> Illustrative marginal versus conditional factorizations for the three dependent sensor random variables (<i>M</i><sub>1</sub>, <i>U</i><sub>1</sub>, <i>Q</i><sub>1</sub>). Ignoring within-state physical coupling underestimates the routine bed-entry likelihood by a factor of 20.</figcaption>
+</figure>
+
+<p>Look closely at Table 2. Under naive conditional independence, we multiply the three marginal probabilities in each column, obtaining joint likelihoods of 0.00040 for &#x24CA;, 0.00144 for &#x24B7;, and 0.61200 for &#x24BB;. Applying Bayes' rule with prior <i>b</i><sub>1</sub><sup>&minus;</sup> = [0.86554, 0.13400, 0.00046] produces a naive fall posterior of 34.30%—high enough to trigger an immediate false alarm! Why did that happen? Because the naive model treated three correlated symptoms of a single brisk bed transfer as three independent miracles.</p>
+
+<p>When we instead use the exact chain-rule factorization, the bed-entry likelihood rises twenty-fold from 0.00144 to 0.02880, and the upright likelihood rises fifteen-fold to 0.00600. Multiplying by the same prior <i>b</i><sub>1</sub><sup>&minus;</sup> and normalizing yields <i>b</i><sub>1</sub> &approx; [0.5556, 0.4129, 0.0316]. The fall probability rises from 0.046% to 3.16%—appropriately raising suspicion without hallucinating a confirmed emergency from one ambiguous 5-second transition.</p>
+
+<figure class="posterior" aria-labelledby="fig3-caption">
+  <div class="bar-row"><span class="bar-label">Prior before epoch 1 (b<sub>1</sub><sup>&minus;</sup>)</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--width: 0.13%"></span></span><span class="bar-value">0.05%</span></div>
+  <div class="bar-row"><span class="bar-label">Exact joint likelihood (b<sub>1</sub>)</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--width: 7.90%"></span></span><span class="bar-value">3.16%</span></div>
+  <div class="bar-row assumed"><span class="bar-label">Naive cond. indep. (b<sub>1</sub><sup>naive</sup>)</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--width: 85.75%"></span></span><span class="bar-value">34.30%</span></div>
+  <figcaption id="fig3-caption"><strong>Figure 3.</strong> Posterior fall probability P(<i>X</i><sub>1</sub> = &#x24BB; | <i>O</i><sub>1</sub> = (1, 1, 1)) at epoch <i>n</i> = 1 (linear scale 0%–40%). Double-counting dependent radar cues inflates the fall belief more than tenfold.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>5. Real-Time Bayesian Filtering vs. Deterministic Heuristics</h2>
+<p>In a real-time monitoring system, the edge mini-PC must update its belief causally at every 5-second epoch using only observations received up to time <i>n</i>. The HMM forward filter executes two crisp steps at every tick: first, a prediction step using the law of total probability across the Markov transition matrix <i>P</i>; second, a measurement update multiplying by the joint emission likelihood &ell;<sub>j</sub>(<i>o</i><sub>n</sub>) and normalizing across the three states:</p>
+
+<div class="equation" aria-label="Forward filtering prediction and Bayes update">
+  <div><i>b</i><sub>n</sub><sup>&minus;</sup>(<i>j</i>) = &Sigma;<sub>i&isin;&Sscr;</sub> <i>b</i><sub>n&minus;1</sub>(<i>i</i>) <i>p</i><sub>ij</sub></div>
+  <div><i>b</i><sub>n</sub>(<i>j</i>) = &ell;<sub>j</sub>(<i>o</i><sub>n</sub>) <i>b</i><sub>n</sub><sup>&minus;</sup>(<i>j</i>) / [&Sigma;<sub>k&isin;&Sscr;</sub> &ell;<sub>k</sub>(<i>o</i><sub>n</sub>) <i>b</i><sub>n</sub><sup>&minus;</sup>(<i>k</i>)]</div>
+</div>
+
+<p>Let us trace how this forward filter resolves two real-world scenarios that break deterministic rules in the InvisiGuard report.<a class="citation" href="#ref-report">[1]</a> Starting from our guarded epoch-1 belief <i>b</i><sub>1</sub> = [0.5556, 0.4129, 0.0316], the prediction for epoch <i>n</i> = 2 is <i>b</i><sub>2</sub><sup>&minus;</sup> = <i>b</i><sub>1</sub><i>P</i> &approx; [0.5426, 0.4268, 0.0306]. Now consider two diverging branches over epochs <i>n</i> = 2 and <i>n</i> = 3.</p>
+
+<p><strong>Branch A (Routine Bed Transfer):</strong> At epoch <i>n</i> = 2 (5 seconds later), the TI point cloud settles into a stationary low cluster directly over the mapped bed centroid, and the TI and UWB range estimates converge within 0.3 m. That observation <i>o</i><sub>2</sub> carries likelihoods &ell;(<i>o</i><sub>2</sub>) = [0.03, 0.82, 0.08]. Bayes' update immediately shifts the filtered posterior to <i>b</i><sub>2</sub><sup>bed</sup> &approx; [0.0441, 0.9492, 0.0066]—nearly 95% bed rest. By epoch <i>n</i> = 3, the UWB 30-second autocorrelation window locks onto a steady 15 BPM respiration rhythm at the bed anchor (&ell;(<i>o</i><sub>3</sub>) = [0.02, 0.90, 0.04]), driving the filtered posterior to <i>b</i><sub>3</sub><sup>bed</sup> &approx; [0.0015, 0.9982, 0.0003]. The 3.16% fall suspicion vanishes cleanly within ten seconds.</p>
+
+<p><strong>Branch B (True Fall Beside a Chair):</strong> Chapter 8 of the InvisiGuard report highlights a subtle hazard of deterministic furniture rules: if a resident collapses right next to an armchair, a hard spatial rule can override <code>LayFloor-Stationary</code> into <code>Sitting</code>, hiding a genuine emergency.<a class="citation" href="#ref-report">[1]</a> In our probabilistic filter, proximity to a chair is treated as a soft prior rather than a veto. Suppose at epochs <i>n</i> = 2 and <i>n</i> = 3 the point cloud remains motionless at floor height off the bed, yielding sustained floor-immobility likelihoods &ell;(<i>o</i><sub>2</sub>') = &ell;(<i>o</i><sub>3</sub>') = [0.02, 0.03, 0.85]. At <i>n</i> = 2, the fall posterior jumps to <i>b</i><sub>2</sub><sup>fall</sup> &approx; [0.2184, 0.2578, 0.5238] (52.38%); by <i>n</i> = 3, just ten seconds after impact, it reaches <i>b</i><sub>3</sub><sup>fall</sup> &approx; [0.0107, 0.0178, 0.9715] (97.15%), crossing an operational alert threshold and dispatching a high-QoS MQTT fall message.</p>
+
+<p>The same probabilistic principle fixes InvisiGuard's <em>ghost-target freeze</em>. In the deployed code, if |<i>d</i><sub>TI</sub> &minus; <i>d</i><sub>UWB</sub>| &gt; 1.0 m, the system marks a multipath ghost target and freezes the previous activity label—which risks locking the system on <code>Sitting</code> if a real fall happens simultaneously with a wall reflection.<a class="citation" href="#ref-report">[1]</a> By introducing a latent multipath indicator or inflating the observation variance when the two ranges disagree, a ghost event simply flattens the likelihood ratio across states: the filter holds uncertainty honestly and lets subsequent consistent frames break the tie.</p>
+
+<figure aria-labelledby="fig4-caption">
+  <svg viewBox="0 0 760 292" role="img" aria-label="Posterior fall probability trajectories for Branch A bed transfer, Branch B chair-side fall, and smoothed epoch-1 belief">
+    <rect x="0" y="0" width="760" height="292" fill="#ffffff"/>
+    <!-- Title -->
+    <text x="380" y="20" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="650" fill="#0f2c29">Filtered &amp; Smoothed Fall Probability P(X_n = F | Observations)</text>
+    <!-- Clean top legend (no overlap with curves) -->
+    <g transform="translate(66,34)" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#16262a">
+      <line x1="0" y1="6" x2="22" y2="6" stroke="#a12c2c" stroke-width="2.6"/>
+      <circle cx="11" cy="6" r="3.5" fill="#a12c2c"/>
+      <text x="28" y="10">Branch B: True Fall (chair-side)</text>
+
+      <line x1="215" y1="6" x2="237" y2="6" stroke="#0f5e54" stroke-width="2.6"/>
+      <circle cx="226" cy="6" r="3.5" fill="#0f5e54"/>
+      <text x="243" y="10">Branch A: Routine Bed Transfer</text>
+
+      <circle cx="442" cy="6" r="4" fill="#ffffff" stroke="#0f5e54" stroke-width="2"/>
+      <text x="452" y="10">Smoothed at n = 1 (given O_1:3)</text>
+    </g>
+
+    <!-- Plot area: y=0 at 212 (0%), y=60 (100%), height=152 -->
+    <g transform="translate(66,0)">
+      <!-- Grid lines: 0%, 25%, 50%, 75%, 100% -->
+      <line x1="0" y1="60" x2="624" y2="60" stroke="#e6efeb" stroke-width="1"/>
+      <line x1="0" y1="98" x2="624" y2="98" stroke="#eef4f1" stroke-width="1"/>
+      <line x1="0" y1="136" x2="624" y2="136" stroke="#e6efeb" stroke-width="1"/>
+      <line x1="0" y1="174" x2="624" y2="174" stroke="#eef4f1" stroke-width="1"/>
+      <!-- Axes -->
+      <line x1="0" y1="212" x2="624" y2="212" stroke="#4b6166" stroke-width="1.4"/>
+      <line x1="0" y1="60" x2="0" y2="212" stroke="#4b6166" stroke-width="1.4"/>
+      <!-- Y-axis tick labels -->
+      <text x="-10" y="216" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#4b6166">0%</text>
+      <text x="-10" y="178" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#4b6166">25%</text>
+      <text x="-10" y="140" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#4b6166">50%</text>
+      <text x="-10" y="102" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#4b6166">75%</text>
+      <text x="-10" y="64" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#4b6166">100%</text>
+
+      <!-- Alert threshold 80% -> y = 212 - 0.80*152 = 90.4; label on left where plot is completely empty -->
+      <line x1="0" y1="90.4" x2="624" y2="90.4" stroke="#9c5b18" stroke-width="1.3" stroke-dasharray="6,4"/>
+      <text x="10" y="84" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#9c5b18">MQTT Fall Alert Threshold (80%)</text>
+
+      <!-- X-axis ticks & labels -->
+      <line x1="40" y1="212" x2="40" y2="217" stroke="#4b6166" stroke-width="1.2"/>
+      <line x1="220" y1="212" x2="220" y2="217" stroke="#4b6166" stroke-width="1.2"/>
+      <line x1="400" y1="212" x2="400" y2="217" stroke="#4b6166" stroke-width="1.2"/>
+      <line x1="580" y1="212" x2="580" y2="217" stroke="#4b6166" stroke-width="1.2"/>
+      <text x="40" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b6166">n = 0 (0 s)</text>
+      <text x="220" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b6166">n = 1 (5 s)</text>
+      <text x="400" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b6166">n = 2 (10 s)</text>
+      <text x="580" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b6166">n = 3 (15 s)</text>
+
+      <!-- Branch B (True fall): 0% (212) -> 3.16% (207.2) -> 52.38% (132.4) -> 97.15% (64.3) -->
+      <polyline points="40,212 220,207.2 400,132.4 580,64.3" fill="none" stroke="#a12c2c" stroke-width="2.8"/>
+      <circle cx="40" cy="212" r="4" fill="#a12c2c"/>
+      <circle cx="220" cy="207.2" r="4.5" fill="#a12c2c"/>
+      <circle cx="400" cy="132.4" r="4.5" fill="#a12c2c"/>
+      <circle cx="580" cy="64.3" r="5" fill="#a12c2c"/>
+
+      <!-- Branch A (Bed transfer): 3.16% (207.2) -> 0.66% (211.0) -> 0.03% (211.95) -->
+      <polyline points="220,207.2 400,211.0 580,211.95" fill="none" stroke="#0f5e54" stroke-width="2.6"/>
+      <circle cx="400" cy="211.0" r="4.5" fill="#0f5e54"/>
+      <circle cx="580" cy="211.95" r="4.5" fill="#0f5e54"/>
+
+      <!-- Smoothed n=1 marker placed cleanly on axis with subtle leader line down to callout -->
+      <circle cx="220" cy="212" r="4.2" fill="#ffffff" stroke="#0f5e54" stroke-width="2.2"/>
+
+      <!-- Non-overlapping value labels with white halo -->
+      <text x="208" y="196" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="650" fill="#16262a" paint-order="stroke" stroke="#ffffff" stroke-width="4">3.16% (shared n = 1)</text>
+      <text x="388" y="122" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="650" fill="#a12c2c" paint-order="stroke" stroke="#ffffff" stroke-width="4">52.38%</text>
+      <text x="566" y="70" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="650" fill="#a12c2c" paint-order="stroke" stroke="#ffffff" stroke-width="4">97.15%</text>
+      <text x="400" y="197" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="650" fill="#0f5e54" paint-order="stroke" stroke="#ffffff" stroke-width="4">0.66%</text>
+      <text x="580" y="197" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="650" fill="#0f5e54" paint-order="stroke" stroke="#ffffff" stroke-width="4">0.03%</text>
+
+      <!-- Clean bottom callout strip for smoothed belief -->
+      <rect x="78" y="246" width="468" height="28" rx="5" fill="#f1f6f3" stroke="#c5d5cf" stroke-width="1"/>
+      <text x="312" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f2c29">Retrospective smoothing at n = 1 (Branch A, given O_1:3): 0.03% Fall &bull; 94.49% Bed Rest</text>
+    </g>
+  </svg>
+  <figcaption id="fig4-caption"><strong>Figure 4.</strong> Causal forward-filtering trajectories over 15 seconds. Both branches begin with identical ambiguous epoch-1 cues (3.16%), then diverge cleanly as bed respiration stabilizes (Branch A, 0.03%) or floor immobility persists beside a chair (Branch B, 97.15%).</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>6. Looking Backward: Forward–Backward Smoothing, Viterbi Decoding, and the Cityview Case Study</h2>
+<p>Real-time alerting is strictly causal: at 2:00:05 AM, the edge computer only knows <i>O</i><sub>1:n</sub>. When an engineer inspects daily CSV logs the next morning, however, the full sequence <i>O</i><sub>1:T</sub> is already on disk. This opens the door to <em>non-causal smoothing</em>, which computes the posterior marginal &gamma;<sub>n</sub>(<i>j</i>) = P(<i>X</i><sub>n</sub> = <i>j</i> | <i>O</i><sub>1:T</sub>) by combining our forward filtered belief <i>b</i><sub>n</sub>(<i>j</i>) with a backward likelihood message &beta;<sub>n</sub>(<i>j</i>) = P(<i>O</i><sub>n+1:T</sub> | <i>X</i><sub>n</sub> = <i>j</i>):<a class="citation" href="#ref-rabiner">[3]</a></p>
+
+<div class="equation" aria-label="Backward recursion and Forward-Backward smoothing">
+  <div>&beta;<sub>n</sub>(<i>i</i>) = &Sigma;<sub>j&isin;&Sscr;</sub> <i>p</i><sub>ij</sub> &ell;<sub>j</sub>(<i>o</i><sub>n+1</sub>) &beta;<sub>n+1</sub>(<i>j</i>), &nbsp;&nbsp;&nbsp; &beta;<sub>T</sub>(<i>i</i>) = 1</div>
+  <div>&gamma;<sub>n</sub>(<i>i</i>) = <i>b</i><sub>n</sub>(<i>i</i>) &beta;<sub>n</sub>(<i>i</i>) / [&Sigma;<sub>k&isin;&Sscr;</sub> <i>b</i><sub>n</sub>(<i>k</i>) &beta;<sub>n</sub>(<i>k</i>)]</div>
+</div>
+
+<p>Let us run this backward pass on Branch A (our routine bed transfer) from <i>T</i> = 3 back to <i>n</i> = 1. Setting &beta;<sub>3</sub> = [1, 1, 1]<sup>T</sup> and propagating through <i>P</i> and &ell;(<i>o</i><sub>3</sub>), &ell;(<i>o</i><sub>2</sub>), the smoothed posterior at epoch <i>n</i> = 1 becomes &gamma;<sub>1</sub> &approx; [0.0548, 0.9449, 0.0003]. Retrospectively, the 3.16% fall suspicion at <i>n</i> = 1 collapses to 0.03%, and the probability that the resident had already entered state &#x24B7; rises from 41.29% to 94.49%!</p>
+
+<p>It is worth distinguishing two retrospective goals that students often conflate. Forward–Backward smoothing produces the <em>Maximum Posterior Marginal</em> (MPM) state at each individual epoch <i>n</i>, whereas the <em>Viterbi algorithm</em> finds the single most likely joint trajectory arg max<sub>x<sub>1:T</sub></sub> P(<i>X</i><sub>1:T</sub> = <i>x</i><sub>1:T</sub> | <i>O</i><sub>1:T</sub>) via dynamic programming.<a class="citation" href="#ref-rabiner">[3]</a> Because our transition matrix forbids direct floor-to-bed jumps (<i>p</i><sub>&#x24BB;&#x24B7;</sub> = 0), Viterbi guarantees a physically valid state path with zero impossible jumps, whereas pointwise MPM smoothing could occasionally stitch together individually likely states across an impossible transition.</p>
+
+<p>Retrospective smoothing also connects directly to InvisiGuard's longitudinal evidence. Chapter 9 of the report documents an anonymized incident at Cityview Retirement Home—anchored externally by a hospitalization reported by the resident's son-in-law—where earlier nights showed a stable breathing baseline near 20 breaths per minute, followed by an elevated overnight baseline, erratic clusters, and an acute spike before emergency intervention.<a class="citation" href="#ref-report">[1]</a> Crucially, the report emphasizes that this observation is hypothesis-generating engineering evidence rather than clinical validation or diagnosis. In stochastic-process terms, multi-night respiration monitoring illustrates <em>non-stationary parameter drift</em>: rather than keeping emission distributions fixed forever, future longitudinal models can smooth latent physiological baselines across nights and flag statistically meaningful departures from a resident's personalized stationary distribution.</p>
+</section>
+
+<section>
+<h2>7. When Memorylessness Breaks: Overlapping Windows, Informative Missingness, and Semi-Markov Dwell Times</h2>
+<p>Applying an HMM to real edge software immediately exposes three textbook assumptions that hardware pipelines violate:</p>
+
+<ul>
+  <li><strong>Overlapping Sliding Windows:</strong> Both sensors output overlapping windows. Novelda X4 computes breathing over a 30-second window stepped every 15 seconds (50% raw-sample overlap), while the TI PointNet–LSTM processes a 40-frame window stepped every 10 frames (75% overlap).<a class="citation" href="#ref-report">[1]</a> Because consecutive emissions share raw radar samples, <i>O</i><sub>n</sub> and <i>O</i><sub>n+1</sub> are not conditionally independent given <i>X</i><sub>n</sub> and <i>X</i><sub>n+1</sub>. Feeding overlapping outputs into a naive HMM double-counts the same physical evidence. Practical remedies include subsampling slow vital signs to non-overlapping epochs or explicitly adding an autoregressive correlation term between adjacent window residuals.</li>
+  <li><strong>Informative Missingness (MCAR vs. MNAR):</strong> Not all missing data are equal. When retirement-home Wi-Fi drops and <code>EnhancedMQTTClient</code> buffers telemetry to <code>message_buffer.json</code>, or when a Windows USB COM port resets, the dropout mechanism is <em>Missing Completely at Random</em> (MCAR) with respect to the resident's posture—so the filter simply propagates the prediction step <i>b</i><sub>n</sub><sup>&minus;</sup> without a measurement update.<a class="citation" href="#ref-report">[1]</a> By contrast, when the UWB autocorrelation gate rejects a breathing estimate during abrupt movement (<i>Q</i><sub>n</sub> = 1), that missingness is <em>Missing Not at Random</em> (MNAR): the absence of a BPM number carries positive evidence of motion or transition!</li>
+  <li><strong>Geometric Sojourn Times vs. Hidden Semi-Markov Models (HSMMs):</strong> In a standard time-homogeneous HMM, the sojourn (dwell) time <i>D</i><sub>i</sub> spent consecutively in state <i>i</i> follows a geometric distribution P(<i>D</i><sub>i</sub> = <i>k</i>) = <i>p</i><sub>ii</sub><sup>k&minus;1</sup>(1 &minus; <i>p</i><sub>ii</sub>) with mean <b>E</b>[<i>D</i><sub>i</sub>] = 1 / (1 &minus; <i>p</i><sub>ii</sub>). For our fall state &#x24BB; with <i>p</i><sub>&#x24BB;&#x24BB;</sub> = 0.96, the implied mean dwell time is 25 epochs (125 seconds), and the hazard of leaving is memoryless. Real sleep and real recovery are not memoryless: the probability of waking up rises after seven hours in bed, and InvisiGuard's Chapter 8 design proposes replacing a permanent manual fall latch with an automatic clear after 60 seconds of strong, sustained walking.<a class="citation" href="#ref-report">[1]</a> Modeling explicit duration distributions <i>p</i><sub>i</sub>(<i>d</i>) upgrades the HMM to a <em>Hidden Semi-Markov Model</em> (HSMM), matching both physiology and safety-alert ergonomics.</li>
+</ul>
+</section>
+
+<section>
+<h2>8. Evaluating Probabilistic Detectors Under Extreme Class Imbalance</h2>
+<p>Suppose we replace InvisiGuard's deterministic rules with the calibrated HMM above. How should we evaluate whether it actually works in a retirement home? In 24/7 monitoring, true falls are extraordinarily rare—far rarer than 0.1% of 5-second epochs. Under extreme class imbalance, window-level accuracy is nearly useless: a broken classifier that always predicts "no fall" achieves 99.99% accuracy while missing every emergency.</p>
+
+<p>Instead, a rigorous evaluation must measure three quantities on <em>room-level or session-level</em> holdout splits (never random splits of overlapping sliding windows, which leak near-identical frames across train and test sets):<a class="citation" href="#ref-report">[1]</a></p>
+
+<ul>
+  <li><strong>Event-Level Sensitivity and Detection Latency:</strong> What fraction of true falls cross the alert threshold, and how many seconds elapse between impact and MQTT dispatch?</li>
+  <li><strong>False Alerts per Monitored Room-Day:</strong> Caregivers experience alert fatigue from nuisance alarms, so operational false-positive rate per 24-hour room-day matters far more than per-window specificity.</li>
+  <li><strong>Probability Calibration:</strong> When the filter outputs P(<i>X</i><sub>n</sub> = &#x24BB; | <i>O</i><sub>1:n</sub>) &approx; 0.10 across many episodes, roughly 10% of those episodes should actually be falls—verifiable via reliability diagrams and Brier scores.</li>
+</ul>
+
+<p>Finally, real rooms are not always single-occupancy. When a caregiver, nurse, or family visitor enters, InvisiGuard's privacy-aware "digital curtain" concept aims to pause or adapt monitoring.<a class="citation" href="#ref-report">[1]</a> Here the Novelda X7 development branch points toward the next stochastic generalization: pairing dual-receiver baseband frames by timestamp and converting phase differences into Angle of Arrival (AoA) estimates, turning our single-resident Markov chain into a multi-target Bayesian tracking problem that can separate a visitor walking near the door from a resident resting in bed.</p>
+</section>
+
+<section>
+<h2>9. Takeaways for Random Processes Students</h2>
+<p>InvisiGuard's field deployment demonstrates that the hardest part of applied stochastic modeling is rarely memorizing Bayes' theorem—it is respecting the physical coupling inside your observation vector. Modeling (<i>M</i><sub>n</sub>, <i>U</i><sub>n</sub>, <i>Q</i><sub>n</sub>) as three conditionally independent clues turned a routine 5-second bed transfer into a 34.30% fall scare, whereas accounting for their shared physical cause via the chain rule kept belief at a sensible 3.16% until subsequent epochs settled the question. Together, WSS autocorrelation analysis, causal forward filtering, backward smoothing, and semi-Markov dwell modeling form a unified probabilistic toolkit for turning noisy, real-world radar streams into trustworthy, privacy-preserving safety decisions.</p>
+</section>
+
+<footer>
+  <h2>References</h2>
+  <ol>
+    <li id="ref-report">C. Zhao (supervised by M. Bolic), <cite>Continuous Contactless Monitoring for Elder Safety: A Multi-Sensor UWB and TI mmWave Radar System for Vital Signs, Fall Detection, Activity Recognition, and Field Deployment</cite>, InvisiGuard R&amp;D Technical Report, July 2026.</li>
+    <li id="ref-baum">L. E. Baum and T. Petrie, &ldquo;Statistical Inference for Probabilistic Functions of Finite State Markov Chains,&rdquo; <cite>The Annals of Mathematical Statistics</cite>, vol. 37, no. 6, pp. 1554&ndash;1563, 1966.</li>
+    <li id="ref-rabiner">L. R. Rabiner, &ldquo;A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition,&rdquo; <cite>Proceedings of the IEEE</cite>, vol. 77, no. 2, pp. 257&ndash;286, Feb. 1989.</li>
+    <li id="ref-papoulis">A. Papoulis and S. U. Pillai, <cite>Probability, Random Variables, and Stochastic Processes</cite>, 4th ed. New York: McGraw-Hill, 2002.</li>
+    <li id="ref-gallager">R. G. Gallager, <cite>Stochastic Processes: Theory for Applications</cite>. Cambridge University Press, 2013.</li>
+    <li id="ref-ahmed">S. Ahmed and S. H. Cho, &ldquo;Machine Learning for Healthcare Radars: Recent Progresses in Human Vital Sign Measurement and Activity Recognition,&rdquo; <cite>IEEE Communications Surveys &amp; Tutorials</cite>, vol. 26, no. 1, pp. 461&ndash;495, 2024.</li>
+  </ol>
+</footer>
+</article>
+</main>
+</body>
+</html>
